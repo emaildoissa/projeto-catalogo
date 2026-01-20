@@ -1,0 +1,31 @@
+services:
+  # Banco de Dados
+  db_catalog:
+    image: postgres:15-alpine
+    container_name: catalog_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: catalog_db
+    ports:
+      - "5434:5432" # Mapeado na 5434 para evitar conflito com seu crm_db
+    volumes:
+      - pgdata_catalog:/var/lib/postgresql/data
+
+  # Backend Go
+  api:
+    build: ./backend
+    container_name: catalog_api
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: db_catalog
+      DB_PORT: 5432     # Porta interna do container
+      DB_USER: admin
+      DB_PASSWORD: password
+      DB_NAME: catalog_db
+    depends_on:
+      - db_catalog
+
+volumes:
+  pgdata_catalog:
